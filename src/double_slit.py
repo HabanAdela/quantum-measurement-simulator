@@ -69,8 +69,8 @@ def export_experiment_1(results: dict, output_dir: str = "results"):
     plt.figure(figsize=(10, 5))
     for eta, profile in results["profiles"].items():
         plt.plot(results["x"], profile, label=f"η = {eta} (coerență = {1-eta:.2f})")
-    plt.title("Tranziția Undă-Corpuscul în Experimentul cu Dubla Fantă (Decoerență Which-Path)")
-    plt.xlabel("Poziția pe ecran (x)")
+    plt.title("Tranzitia Unda-Corpuscul in Experimentul cu Dubla Fanta (Decoerenta Which-Path)")
+    plt.xlabel("Pozitia pe ecran (x)")
     plt.ylabel("Densitatea de probabilitate P(x)")
     plt.legend()
     plt.grid(True, alpha=0.3)
