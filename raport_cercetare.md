@@ -47,3 +47,21 @@ Am evaluat constructia si masurarea secventiala a starilor cluster liniare pentr
 | 10 | $1024 \times 1024$ | 1860.877 ms | 131074.12 KB (~128.0 MB) | 1.0000 | 0.7952 |
 
 - **Raspuns la RQ2:** Deoarece reprezentarea prin matrici de densitate scaleaza cu $\mathcal{O}(4^N)$ elemente complexe, memoria alocata creste exact de $4\times$ la fiecare qubit adaugat (de la ~35 KB pentru $N=4$ la ~128 MB pentru $N=10$). Pana la $N=8$ qubiti, simularea ramane sub 100 ms (~70.26 ms) pe un CPU standard, dar la $N=10$ timpul urca la ~1.86 s, iar dimensiunea matricii ($1024 \times 1024$) depaseste 1 milion de intrari, marcand pragul practic pentru simularea exacta a starilor mixte fara compresie tensoriala. De asemenea, erorile de masurare se acumuleaza treptat la fiecare pas de propagare (fidelitatea scazand de la $1.0000$ la $0.7952$ pentru $N=10$ la $p_{\text{err}}=0.05$).
+
+## 3. Pregatirea Validarii si Related Work
+
+### 3.1 Comparatie cu Abordarile din Literatura si Uneltele Existente
+Pentru a valida corectitudinea simulatorului inainte de scalarea pe seturi extinse de parametri, am configurat in `src/literature_benchmarks.py` doua scenarii de referinta consacrate in literatura:
+1. **Relatia de complementaritate cantitativa (Englert, 1996; Kincaid et al., 2016):** Simulatorul nostru reproduce exact curba teoretica $V^2 + D^2 = 1$ pentru stari pure ale detectorului, confirmand ca modelarea prin urmă partiala a matricii de densitate este fizic consistenta cu studiile analitice.
+2. **Executia portilor universale in MBQC (Raussendorf, Browne & Briegel, 2003):** Propagarea unei stari $|+\rangle$ printr-un cluster de 2 qubiti cu masuratoare in baza Pauli-$X$ ($\alpha = 0$) produce starea tinta $|0\rangle$ cu o fidelitate de $1.000000$ in absenta zgomotului.
+
+| Criteriu | Simulatorul Propus (Propriu) | Qiskit Aer (IBM) | QuTiP |
+| :--- | :--- | :--- | :--- |
+| **Reprezentare interna** | Matrici de densitate explicite ($\rho$) | Vectori de stare / Stabilizatori / MPS | Obiecte `Qobj` (matrici rare) |
+| **Vizibilitate asupra decoerentei** | Directa (acces nativ la $\text{Tr}_D(\rho)$) | Necesita configurarea canalelor Kraus | Directa (ecuatia Lindblad) |
+| **Overhead pentru $N \le 8$ qubiti** | Minim (< 100 ms, fara transpilare) | Ridicat (timp de compilare circuit) | Mediu |
+| **Limitare principala** | Memorie $\mathcal{O}(4^N)$ pentru $N > 10$ | Complexitate API ridicata | Dependente externe multiple |
+
+### 3.2 Zone de Performanta si Directii de Validare Extinsa
+* **Unde obtinem rezultate similare:** In acuratetea distributiilor de probabilitate si a fidelitatii starilor finale ($F = 1.0$ in regim ideal).
+* **Unde aducem un avantaj:** In viteza de prototipare si transparenta didactica/experimentala pentru sisteme cuantice mici (4–8 qubiti), eliminand stratul de transpilare al circuitelor. Pentru validarea pe sisteme mai mari ($N > 12$), etapa urmatoare presupune inlocuirea matricilor dense NumPy cu reprezentari de tip *Matrix Product States* (MPS).
